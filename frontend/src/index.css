@@ -1,0 +1,227 @@
+@import "tailwindcss";
+
+/*
+  Midnight Fern (owner-provided palette, docs/design-palette.md).
+  Every text/background pair used in the UI is asserted >= WCAG 2.2 AA in
+  src/test/contrast.test.ts. fern-500 is NOT used for small text on light surfaces
+  (3.9:1 on fern-100); it is for borders and icons only.
+*/
+@theme {
+  --color-fern-950: #0a1412;
+  --color-fern-900: #17322e;
+  --color-fern-700: #27524b;
+  --color-fern-500: #4d7b73;
+  --color-fern-300: #8fb8ae;
+  --color-fern-100: #dcebe6;
+
+  /* status colours (not part of the palette; contrast-checked separately) */
+  --color-danger-700: #b42318;
+  --color-danger-50: #fef3f2;
+  --color-warn-800: #7a4a00;
+  --color-warn-50: #fff6db;
+  --color-neutral-700: #374151;
+  --color-neutral-100: #f3f4f6;
+
+  /* warm accent for attention cards (pending, not selected yet); sun-500 is for borders only */
+  --color-sun-100: #fdecc8;
+  --color-sun-500: #d9962b;
+  --color-sun-800: #6b4300;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Bengali", sans-serif;
+}
+
+html {
+  background: #f6faf8;
+  color: var(--color-fern-950);
+  font-family: var(--font-sans);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+/* One strong, consistent focus indicator (3:1+ against every surface it sits on). */
+:focus-visible {
+  outline: 3px solid var(--color-fern-700);
+  outline-offset: 2px;
+}
+
+/* Headings and <main> only receive focus from code (when a screen opens) so screen readers announce
+   them. They are not interactive, so no ring is drawn there; every real control keeps its ring. */
+h1[tabindex="-1"]:focus-visible,
+main[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
+.on-dark :focus-visible {
+  outline-color: var(--color-fern-300);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+  Sidebar (green). The entry for the current page is a WHITE tab that runs into the white page area,
+  with a concave curve above and below it (the classic "notch" made with two shadow-filled corners).
+  Text on the tab is fern-900 on white; elsewhere fern-100 on fern-700 (both checked in contrast.test.ts).
+*/
+.side-link {
+  position: relative;
+  border-radius: 9999px 0 0 9999px;
+  color: var(--color-fern-100);
+}
+.side-link[aria-current="page"] {
+  background: #ffffff;
+  color: var(--color-fern-900);
+  font-weight: 700;
+}
+.side-link[aria-current="page"]::before,
+.side-link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  width: 24px;
+  height: 24px;
+  background: transparent;
+  pointer-events: none;
+}
+.side-link[aria-current="page"]::before {
+  top: -24px;
+  border-bottom-right-radius: 24px;
+  box-shadow: 8px 8px 0 8px #ffffff;
+}
+.side-link[aria-current="page"]::after {
+  bottom: -24px;
+  border-top-right-radius: 24px;
+  box-shadow: 8px -8px 0 8px #ffffff;
+}
+/* focus ring: white on the green, dark green inside the white tab (both >= 3:1) */
+.side-link:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: -3px;
+}
+.side-link[aria-current="page"]:focus-visible {
+  outline-color: var(--color-fern-900);
+}
+.on-dark button:focus-visible,
+.on-dark a:focus-visible {
+  outline-color: #ffffff;
+}
+
+/* ---------- Lunch-themed page background (signed-in pages) ----------
+   A faint line-art pattern (cutlery, bowls, cups, leaves) plus a larger plate-and-cutlery picture in the
+   bottom-right corner. Purely decorative: it is a CSS background (not in the page content), very low
+   contrast so text stays fully readable, and it is removed for printing. */
+.lunch-bg {
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27420%27%20height%3D%27420%27%20viewBox%3D%270%200%20420%20420%27%3E%20%3Cg%20fill%3D%27none%27%20stroke%3D%27%2327524B%27%20stroke-opacity%3D%270.09%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%20%3Cpath%20d%3D%27M110%20300a100%2092%200%2001200%200%27%2F%3E%20%3Cpath%20d%3D%27M90%20300h240M80%20316h260%27%2F%3E%20%3Cpath%20d%3D%27M210%20208v-14M198%20194h24%27%2F%3E%20%3Cpath%20d%3D%27M170%20176c-10-14%2010-22%200-38M210%20170c-10-14%2010-22%200-38M250%20176c-10-14%2010-22%200-38%27%2F%3E%20%3Cpath%20d%3D%27M60%20230v34M50%20230v16a10%2010%200%200020%200v-16M60%20264v62%27%2F%3E%20%3Cpath%20d%3D%27M362%20230c-12%2012-12%2036%200%2048v48M362%20230v48%27%2F%3E%20%3Cpath%20d%3D%27M70%20372c20-6%2040-24%2044-52M114%20320c-22%202-40%2016-44%2052%27%2F%3E%20%3Cpath%20d%3D%27M350%20372c-20-6-40-24-44-52M306%20320c22%202%2040%2016%2044%2052%27%2F%3E%20%3C%2Fg%3E%3C%2Fsvg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27240%27%20height%3D%27240%27%20viewBox%3D%270%200%20240%20240%27%3E%20%3Cg%20fill%3D%27none%27%20stroke%3D%27%2327524B%27%20stroke-opacity%3D%270.07%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%20%3Cg%20transform%3D%27rotate(-14%2040%2050)%27%3E%20%3Cpath%20d%3D%27M30%2022v18M24%2022v9a6%206%200%200012%200v-9M30%2040v26%27%2F%3E%20%3Cpath%20d%3D%27M50%2022c-6%206-6%2018%200%2024v20M50%2022v24%27%2F%3E%20%3C%2Fg%3E%20%3Cg%20transform%3D%27rotate(8%20140%2050)%27%3E%20%3Cpath%20d%3D%27M112%2062h56a28%2026%200%2001-56%200z%27%2F%3E%20%3Cpath%20d%3D%27M104%2062h72%27%2F%3E%20%3Cpath%20d%3D%27M128%2052c-5-6%205-10%200-16M140%2052c-5-6%205-10%200-16M152%2052c-5-6%205-10%200-16%27%2F%3E%20%3C%2Fg%3E%20%3Cg%20transform%3D%27rotate(-6%2060%20160)%27%3E%20%3Cpath%20d%3D%27M26%20176a34%2030%200%200168%200%27%2F%3E%20%3Cpath%20d%3D%27M20%20176h80M60%20146v-6M56%20140h8%27%2F%3E%20%3C%2Fg%3E%20%3Cg%20transform%3D%27rotate(10%20172%20165)%27%3E%20%3Cpath%20d%3D%27M150%20144v22a20%2020%200%200040%200v-22z%27%2F%3E%20%3Cpath%20d%3D%27M190%20150h6a8%208%200%20010%2016h-6M144%20190h52%27%2F%3E%20%3C%2Fg%3E%20%3Cg%20transform%3D%27rotate(24%20120%20110)%27%3E%20%3Cpath%20d%3D%27M100%20125c0-18%2012-30%2030-32%200%2018-12%2030-30%2032zM100%20125l16-18%27%2F%3E%20%3C%2Fg%3E%20%3Cg%20transform%3D%27rotate(-20%20214%20100)%27%3E%20%3Cellipse%20cx%3D%27214%27%20cy%3D%2786%27%20rx%3D%278%27%20ry%3D%2711%27%2F%3E%20%3Cpath%20d%3D%27M214%2097v28%27%2F%3E%20%3C%2Fg%3E%20%3C%2Fg%3E%3C%2Fsvg%3E");
+  background-repeat: no-repeat, repeat;
+  background-position: right 1rem bottom 1rem, 0 0;
+  background-size: min(26rem, 70vw) auto, 240px 240px;
+  background-attachment: fixed, scroll;
+}
+
+@media print {
+  .lunch-bg {
+    background-image: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .lunch-bg {
+    background-image: none;
+  }
+}
+
+/* ---------- Cards ----------
+   One look for every card: soft shadow, rounded corners and a coloured top edge. Colour is never the only
+   cue (each card also has a title and an icon). fern = normal information, sun = needs attention. */
+.card {
+  border-radius: 1rem;
+  border: 1px solid var(--color-fern-300);
+  border-top: 4px solid var(--color-fern-500); /* every card shares the coloured top edge */
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(10 20 18 / 0.05), 0 10px 22px -14px rgb(39 82 75 / 0.4);
+}
+
+.card-fern {
+  border-top: 4px solid var(--color-fern-500);
+  background: linear-gradient(160deg, #ffffff 35%, color-mix(in srgb, var(--color-fern-100) 75%, #ffffff) 100%);
+}
+
+.card-sun {
+  border-top: 4px solid var(--color-sun-500);
+  background: linear-gradient(160deg, #ffffff 35%, var(--color-sun-100) 100%);
+}
+
+.chip-fern {
+  background: var(--color-fern-100);
+  color: var(--color-fern-900);
+}
+
+.chip-sun {
+  background: var(--color-sun-100);
+  color: var(--color-sun-800);
+}
+
+/* a short two-colour bar under every page title */
+.page-title::after {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 4px;
+  margin-top: 0.5rem;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--color-fern-700), var(--color-sun-500));
+}
+/* ---------- Sidebar background ----------
+   The same Midnight Fern green, with a soft vertical gradient: a touch lighter at the top, deeper at the
+   bottom, plus a faint light edge and a soft shadow onto the page. Both ends keep the menu text (fern-100)
+   above 4.5:1 (checked in contrast.test.ts); the white "current page" tab is unaffected. */
+.sidebar-bg {
+  background-color: var(--color-fern-700);
+  background-image:
+    radial-gradient(120% 40% at 0% 0%, rgb(255 255 255 / 0.06), transparent 60%),
+    linear-gradient(180deg, #2c5c54 0%, var(--color-fern-700) 38%, #1f4540 100%);
+  box-shadow: inset -1px 0 0 rgb(255 255 255 / 0.08), 6px 0 24px -14px rgb(10 20 18 / 0.5);
+}
+
+/* ---------- Sidebar decoration ----------
+   A faint line-art strip (cutlery, bowls, cups) behind the bottom of the menu, fading out upwards. Decoration only:
+   a CSS background on an aria-hidden element that never takes clicks. White lines at 10% keep the menu text above
+   4.5:1 (checked in contrast.test.ts). */
+.sidebar-art {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27150%27%20height%3D%27150%27%20viewBox%3D%270%200%20150%20150%27%3E%20%3Cg%20fill%3D%27none%27%20stroke%3D%27%23FFFFFF%27%20stroke-opacity%3D%270.10%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%20%3Cg%20transform%3D%27rotate(-12%2034%2036)%27%3E%3Cpath%20d%3D%27M26%2016v16M21%2016v8a5%205%200%200010%200v-8M26%2032v22%27%2F%3E%3Cpath%20d%3D%27M44%2016c-5%205-5%2015%200%2020v18M44%2016v20%27%2F%3E%3C%2Fg%3E%20%3Cg%20transform%3D%27rotate(8%20108%2040)%27%3E%3Cpath%20d%3D%27M86%2050h44a22%2020%200%2001-44%200z%27%2F%3E%3Cpath%20d%3D%27M80%2050h56%27%2F%3E%3Cpath%20d%3D%27M98%2042c-4-5%204-8%200-13M108%2042c-4-5%204-8%200-13M118%2042c-4-5%204-8%200-13%27%2F%3E%3C%2Fg%3E%20%3Cg%20transform%3D%27rotate(-6%2042%20112)%27%3E%3Cpath%20d%3D%27M16%20126a26%2022%200%200152%200%27%2F%3E%3Cpath%20d%3D%27M12%20126h60M42%20104v-4M39%20100h6%27%2F%3E%3C%2Fg%3E%20%3Cg%20transform%3D%27rotate(14%20112%20112)%27%3E%3Cpath%20d%3D%27M96%2098v16a15%2015%200%200030%200V98z%27%2F%3E%3Cpath%20d%3D%27M126%20102h4a6%206%200%20010%2012h-4M92%20132h42%27%2F%3E%3C%2Fg%3E%20%3C%2Fg%3E%3C%2Fsvg%3E");
+  background-size: 150px 150px;
+  background-position: center bottom;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+}
+
+/* menu entries lift and slide a little on hover (not the current page); motion is removed for people who ask for less of it */
+.side-link {
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.side-link:not([aria-current="page"]):hover {
+  background: rgb(255 255 255 / 0.06);
+  transform: translateX(4px);
+}
+
+@media print {
+  .sidebar-art {
+    display: none;
+  }
+}
+
+/* ---------- Big cards (tables, forms, lists) ----------
+   Same family as the small stat cards, but calmer: a coloured top edge and a light green tint that fades to
+   plain white within the first few lines, so the section title sits on the tint and the data below stays on white. */
+.card-top {
+  border-top: 4px solid var(--color-fern-500);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-fern-100) 80%, #ffffff) 0, #ffffff 5.5rem);
+}
